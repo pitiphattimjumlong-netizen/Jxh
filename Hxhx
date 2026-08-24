@@ -1,0 +1,249 @@
+-- สร้าง UI หลัก
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local MinimizeBtn = Instance.new("TextButton")
+local CloseBtn = Instance.new("TextButton")
+local ScrollingFrame = Instance.new("ScrollingFrame")
+
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+MainFrame.Name = "MM2AdminGUI"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.Position = UDim2.new(0.35, 0, 0.15, 0)
+MainFrame.Size = UDim2.new(0, 240, 0, 360)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = " HOESE ADMIN [MM2]"
+Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+Title.TextSize = 15.000
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- ปุ่มย่อหน้าต่าง
+MinimizeBtn.Parent = Title
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+MinimizeBtn.Position = UDim2.new(1, -48, 0.15, 0)
+MinimizeBtn.Size = UDim2.new(0, 20, 0, 20)
+MinimizeBtn.Font = Enum.Font.SourceSansBold
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.TextSize = 14.000
+
+-- ปุ่มปิดหน้าต่าง
+CloseBtn.Parent = Title
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+CloseBtn.Position = UDim2.new(1, -24, 0.15, 0)
+CloseBtn.Size = UDim2.new(0, 20, 0, 20)
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 12.000
+
+-- สร้าง ScrollingFrame
+ScrollingFrame.Parent = MainFrame
+ScrollingFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ScrollingFrame.BackgroundTransparency = 1.000
+ScrollingFrame.Position = UDim2.new(0, 0, 0, 35)
+ScrollingFrame.Size = UDim2.new(1, 0, 1, -35)
+ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 450)
+ScrollingFrame.ScrollBarThickness = 5
+
+-- ฟังก์ชั่นสร้างปุ่ม
+local function createButton(name, text, posY)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Parent = ScrollingFrame
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Position = UDim2.new(0.06, 0, 0, posY)
+    btn.Size = UDim2.new(0.88, 0, 0, 30)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 13.000
+    return btn
+end
+
+-- ฟังก์ชั่นสร้างกล่องข้อความ
+local function createTextBox(name, placeholder, posY)
+    local box = Instance.new("TextBox")
+    box.Name = name
+    box.Parent = ScrollingFrame
+    box.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    box.Position = UDim2.new(0.06, 0, 0, posY)
+    box.Size = UDim2.new(0.88, 0, 0, 30)
+    box.Font = Enum.Font.SourceSans
+    box.PlaceholderText = placeholder
+    box.Text = ""
+    box.TextColor3 = Color3.fromRGB(255, 255, 255)
+    box.TextSize = 13.000
+    return box
+end
+
+-- ปุ่มฟังก์ชั่นต่างๆ
+local NoclipBtn = createButton("NoclipBtn", "เปิด/ปิด เดินทะลุ (Noclip)", 10)
+local InvisibleBtn = createButton("InvisibleBtn", "เปิด/ปิด ล่องหน (Invis)", 50)
+local ItemKickBtn = createButton("ItemKickBtn", "เปิด/ปิด เตะของที่ตกพื้นให้กระเด็น", 90)
+ItemKickBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 150)
+
+local SpeedInput = createTextBox("SpeedInput", "ใส่ความเร็ว (1-200)", 135)
+local SpeedBtn = createButton("SpeedBtn", "ตั้งค่าความเร็ว", 175)
+
+-- ช่องใส่ชื่อสำหรับสเปกเตอร์ (Spectate)
+local TargetInput = createTextBox("TargetInput", "พิมพ์ Username เพื่อสเปกเตอร์", 220)
+local SpectateBtn = createButton("SpectateBtn", "เปิด/ปิด สเปกเตอร์ผู้เล่น", 260)
+SpectateBtn.BackgroundColor3 = Color3.fromRGB(150, 100, 0)
+
+local TeleportBtn = createButton("TeleportBtn", "วาร์ปไปหาผู้เล่น", 300)
+
+-- ระบบย่อ/ขยาย
+local minimized = false
+MinimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    ScrollingFrame.Visible = not minimized
+    if minimized then
+        MainFrame.Size = UDim2.new(0, 240, 0, 30)
+        MinimizeBtn.Text = "+"
+    else
+        MainFrame.Size = UDim2.new(0, 240, 0, 360)
+        MinimizeBtn.Text = "-"
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+local Noclipping = false
+local NoclipConnection = nil
+local InvisibleEnabled = false
+local ItemKickEnabled = false
+local Spectating = false
+local SpectateTarget = nil
+
+-- ค้นหาผู้เล่นจาก Username
+local function getPlayer(name)
+    name = name:lower()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then
+            if p.Name:lower():sub(1, #name) == name then
+                return p
+            end
+        end
+    end
+    return nil
+end
+
+-- ระบบเดินทะลุ (Noclip)
+NoclipBtn.MouseButton1Click:Connect(function()
+    Noclipping = not Noclipping
+    if Noclipping then
+        NoclipBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+        NoclipConnection = RunService.Stepped:Connect(function()
+            if LocalPlayer.Character then
+                for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+        end)
+    else
+        NoclipBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        if NoclipConnection then NoclipConnection:Disconnect() end
+    end
+end)
+
+-- ระบบล่องหน (Invisibility)
+InvisibleBtn.MouseButton1Click:Connect(function()
+    InvisibleEnabled = not InvisibleEnabled
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    for _, part in pairs(char:GetDescendants()) do
+        if part:IsA("BasePart") or part:IsA("Decal") then
+            if part.Name ~= "HumanoidRootPart" then
+                part.Transparency = InvisibleEnabled and 1 or 0
+            end
+        end
+    end
+    InvisibleBtn.BackgroundColor3 = InvisibleEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(50, 50, 50)
+end)
+
+-- ระบบเตะของที่ตกพื้นให้กระเด็น (เช่นปืนหรือมีดที่หล่นอยู่)
+ItemKickBtn.MouseButton1Click:Connect(function()
+    ItemKickEnabled = not ItemKickEnabled
+    ItemKickBtn.BackgroundColor3 = ItemKickEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(0, 100, 150)
+end)
+
+RunService.Heartbeat:Connect(function()
+    if ItemKickEnabled then
+        for _, obj in pairs(Workspace:GetChildren()) do
+            -- เช็คหาไอเทมที่ตกพื้นใน MM2 (มักจะเป็น Handle หรือ Tool ที่ไม่มีเจ้าของถือ)
+            if obj:IsA("Tool") or obj.Name == "GunDrop" or obj.Name == "KnifeDrop" then
+                for _, part in pairs(obj:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = true -- ทำให้ไอเทมสามารถชนและกระเด็นได้
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ตั้งค่าความเร็ว
+SpeedBtn.MouseButton1Click:Connect(function()
+    local num = tonumber(SpeedInput.Text)
+    if num and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.WalkSpeed = math.clamp(num, 1, 200)
+    end
+end)
+
+-- ระบบสเปกเตอร์ (Spectate) ผู้เล่น
+SpectateBtn.MouseButton1Click:Connect(function()
+    Spectating = not Spectating
+    if Spectating then
+        local target = getPlayer(TargetInput.Text)
+        if target and target.Character then
+            SpectateTarget = target
+            SpectateBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+            SpectateBtn.Text = "ปิดสเปกเตอร์"
+        else
+            Spectating = false
+        end
+    else
+        SpectateTarget = nil
+        SpectateBtn.BackgroundColor3 = Color3.fromRGB(150, 100, 0)
+        SpectateBtn.Text = "เปิด/ปิด สเปกเตอร์ผู้เล่น"
+        Camera.CameraSubject = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if Spectating and SpectateTarget and SpectateTarget.Character then
+        local hum = SpectateTarget.Character:FindFirstChildOfClass("Humanoid")
+        if hum then
+            Camera.CameraSubject = hum
+        end
+    end
+end)
+
+-- วาร์ปไปหาผู้เล่น
+TeleportBtn.MouseButton1Click:Connect(function()
+    local target = getPlayer(TargetInput.Text)
+    if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 3, 0)
+        end
+    end
+end)
